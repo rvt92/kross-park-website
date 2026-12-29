@@ -62,9 +62,9 @@ gtag('js', new Date());
 gtag('config', '{GA_ID}');{ads}
 </script>"""
 
-ICONS = """<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">"""
+ICONS = """<link rel="icon" type="image/png" sizes="32x32" href="assets/img/tab-x-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/tab-x-192.png">
+<link rel="apple-touch-icon" href="assets/img/tab-x-touch.png">"""
 
 def track_js():
     if ADS_ID and ADS_LEAD_LABEL:
