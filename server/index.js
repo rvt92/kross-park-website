@@ -525,5 +525,6 @@ if (require.main === module) {
       from: env('NOTIFY_FROM') || 'KROSS PARK website <onboarding@resend.dev>',
     }) : null,
   });
-  http.createServer(app).listen(Number(process.env.PORT || 3000), '127.0.0.1');
+  // Fixed: nginx.conf proxies to 3000. Not PORT, which Coolify sets to the public port nginx already uses.
+  http.createServer(app).listen(3000, '127.0.0.1');
 }
