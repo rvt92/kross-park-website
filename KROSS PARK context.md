@@ -17,19 +17,19 @@ Rooftop training club in Phrom Phong, Bangkok. Newest venture from the team behi
 ## Business model & pricing (THB)
 Revenue: pickleball bookings, PT sessions, group class memberships/packs, private event hire.
 
-**Pickleball:** court ฿800/hr flat (no peak pricing) · 1:1 coaching ฿1,500/hr · +฿200 per extra player in coached session · racket rental ฿100 · ice bath ฿500/session/person
+**Pickleball:** court ฿800/hr flat (no peak pricing) · 1:1 coaching ฿1,600/hr · +฿200 per extra player in coached session · racket rental ฿100 · ice bath ฿500/session/person
 
 **Personal training:** 1:1 session ฿2,200 (60 min, assessment included for new clients) · duo ฿3,000 total for 2 people
 Packages (1:1): Starter ฿20,000/10 sessions (฿2,000 ea, 3mo) · Essential ฿36,000/20 (฿1,800 ea, +1 group class, 4mo) · Signature ฿50,000/30 (฿1,666 ea, +1 group class +1 pickleball session, 5mo)
 
-**Group classes:** single class ฿700/person
+**Group classes:** single class ฿600/person · open gym ฿200/session
 Packs: Starter ฿4,500/10 (฿450 ea, 3mo) · Essential ฿8,000/20 (฿400 ea, 4mo) · Signature ฿10,500/30 (฿350 ea, 5mo)
 Club membership (unlimited classes): ฿5,000/mo · ฿14,000/quarter · ฿48,000/year
 Monthly member perks: 2 ice bath sessions, 1 pickleball session (full court, event or open match), 1 free event; plus 20% off merchandising and drinks (frequency of the 20% discount treated as always-on; unconfirmed whether capped)
 
-## Classes (13 formats — names fixed, don't rename)
-Start on Hyrox · Road to Hyrox · Power Lab · StrongHer 40+ · StrongHer Elevate · Booty & Core Burn · Athletic Performance · Latin Fire · Bodyweight & Suspension · Motion Lab · Animal Flow · Barbell Club · Reset & Restore
-All run by professional coaches. **Rule: never name or describe individual coaches anywhere public** (staff may change; content must stay evergreen).
+## Fitness classes (source of truth: Book and Go, checked 29 December 2026)
+ALL LEVELS and ADVANCED Gravity Lab (Calisthenics) · Hybrid Training Essentials · Road to Hybrid fitness event · Athlete Lab · Booty & Core Burn · Rooftop Rise & Grind · Sunset Fitness Social
+All run by professional coaches. Prices and class names come from Book and Go. **Rule: never name or describe individual coaches anywhere public** (staff may change; content must stay evergreen).
 
 ## Booking & contact hierarchy
 1. **Bookings: KROSS App** (primary channel)
@@ -72,3 +72,15 @@ All run by professional coaches. **Rule: never name or describe individual coach
 - Honest feedback, no flattery; challenge his approach when there's a better way
 - Content must be low-maintenance (avoid anything requiring frequent site edits)
 - Claude Code is his preferred build workflow for bigger projects
+
+## Online cancellation (December 2026)
+- Court, pickleball coaching, personal training: online up to 24 hours before. Ice bath, open gym: up to 12 hours before.
+- Classes: 24 hours, by LINE (the Book and Go API cannot cancel a paid class place).
+- Cancelling does not refund. The team refunds from the Book and Go admin.
+
+## Booking emails and website accounts (December 2026)
+- The team gets an email for every paid booking and every online cancellation (server/index.js), sent through Resend. Env: RESEND_API_KEY, NOTIFY_EMAIL (default krosspark2026@gmail.com), NOTIFY_FROM. With no key, no email is sent. The default sender only delivers to the Resend account owner's own address.
+- There are no webhooks: the server checks Book and Go every 20 seconds while a time is waiting for payment. A restart in those 10 minutes can lose the customer's details for that one email.
+- Accounts are optional (guest booking always works). Supabase Auth, called from the browser (site/assets/account.js). Env: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY. With either missing, no account screens show. No database table: upcoming bookings are kept in the user's user_metadata.
+- These are website accounts only. KROSS App logins and memberships are not available through the partner API.
+- In Supabase: Site URL https://krosspark.club/book, the same address in Redirect URLs, and custom SMTP (the built-in email only reaches project team members).

@@ -3,17 +3,22 @@
 Edit page content below, run `python build.py` (from any directory), done.
 Output: the six site pages, privacy/thanks/404, and the Google Ads landing pages in go/."""
 
-import hashlib, pathlib, re, urllib.parse
+import hashlib, html, json, pathlib, re, urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 # Content hash of the stylesheet, appended as ?v= so nginx can cache assets for a year safely.
 CSS_VER = hashlib.md5((HERE / "assets" / "styles.css").read_bytes()).hexdigest()[:8]
+BOOK_JS_VER = hashlib.md5((HERE / "assets" / "book.js").read_bytes()).hexdigest()[:8]
+ACCOUNT_JS_VER = hashlib.md5((HERE / "assets" / "account.js").read_bytes()).hexdigest()[:8]
+CLASSES_JS_VER = hashlib.md5((HERE / "assets" / "classes.js").read_bytes()).hexdigest()[:8]
 
 PAGES = {
+    "book.html":       ("Book", "Book Online | KROSS PARK Bangkok"),
     "index.html":      ("Home", "KROSS PARK | Rooftop Fitness &amp; Pickleball in Phrom Phong, Bangkok"),
     "pickleball.html": ("Pickleball", "Pickleball Court | KROSS PARK Bangkok"),
-    "classes.html":    ("Classes", "Group Classes & Membership | KROSS PARK Bangkok"),
+    "classes.html":    ("Fitness Classes", "Fitness Classes & Membership | KROSS PARK Bangkok"),
     "training.html":   ("Personal Training", "1:1 Personal Training | KROSS PARK Bangkok"),
+    "open-gym-ice-bath.html": ("Open Gym & Ice Bath", "Open Gym &amp; Ice Bath | KROSS PARK Bangkok"),
     "events.html":     ("Events", "Rooftop Events & Venue Hire | KROSS PARK Bangkok"),
     "contact.html":    ("Contact", "Contact & Location | KROSS PARK Bangkok"),
     "privacy.html":    ("Privacy", "Privacy Policy | KROSS PARK Bangkok"),
@@ -24,9 +29,11 @@ NOINDEX = {"thanks.html", "404.html"}
 
 NAV_ITEMS = [
     ("index.html", "Home"),
+    ("book.html", "Book"),
     ("pickleball.html", "Pickleball"),
-    ("classes.html", "Classes"),
+    ("classes.html", "Fitness Classes"),
     ("training.html", "Personal Training"),
+    ("open-gym-ice-bath.html", "Open Gym &amp; Ice Bath"),
     ("events.html", "Events"),
     ("contact.html", "Contact"),
 ]
@@ -46,7 +53,8 @@ ADS_LEAD_LABEL = ""   # only for a classic conversion action with an AW-xxx/LABE
 
 def ga_head():
     ads = f"\ngtag('config', '{ADS_ID}');" if ADS_ID else ""
-    return f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+    return f"""<script>if(location.hash.indexOf('#manage=')===0){{window.kpManage=location.hash.slice(8);history.replaceState(null,'',location.pathname+location.search)}}else if(/(^|[#&])(access_token|error_description)=/.test(location.hash)){{window.kpAuth=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search)}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){{dataLayer.push(arguments);}}
@@ -129,9 +137,10 @@ SCHEMA = """<script type="application/ld+json">
 
 
 def shell(page, title, body, desc):
+    current = lambda href: ' aria-current="page"' if href == page else ""
     nav = "\n          ".join(
-        f'<li><a href="{href}"{" aria-current=\"page\"" if href == page else ""}>{label}</a></li>'
-        for href, label in NAV_ITEMS
+        f'<li{" class=\'nav-home\'" if href == "index.html" else ""}><a href="{href}"{current(href)}>{label}</a></li>'
+        for href, label in NAV_ITEMS if href != "book.html"  # Book is the button on the right
     )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -159,14 +168,14 @@ def shell(page, title, body, desc):
 <header class="site-header" id="siteHeader">
   <nav class="nav">
     <a class="logo" href="index.html"><img src="assets/img/logo-white.png" alt="KROSS PARK"></a>
-    <a class="nav-line" href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 5.64 2 10.13c0 4.03 3.57 7.4 8.4 8.03.33.07.77.22.88.5.1.26.07.66.03.92l-.14.86c-.04.26-.2 1 .88.55 1.08-.46 5.82-3.43 7.94-5.87C21.53 13.53 22 11.9 22 10.13 22 5.64 17.52 2 12 2zM8.6 12.9H6.5a.5.5 0 0 1-.5-.5V8.6a.5.5 0 0 1 1 0v3.3h1.6a.5.5 0 0 1 0 1zm1.9-.5a.5.5 0 0 1-1 0V8.6a.5.5 0 0 1 1 0v3.8zm4.5 0a.5.5 0 0 1-.9.3l-1.9-2.6v2.3a.5.5 0 0 1-1 0V8.6a.5.5 0 0 1 .9-.3l1.9 2.6V8.6a.5.5 0 0 1 1 0v3.8zm3.3-2.4a.5.5 0 0 1 0 1h-1.6v.9h1.6a.5.5 0 0 1 0 1h-2.1a.5.5 0 0 1-.5-.5V8.6a.5.5 0 0 1 .5-.5h2.1a.5.5 0 0 1 0 1h-1.6v.9h1.6z"/></svg><span>LINE OA</span></a>
+    <a class="nav-book-small" href="book.html">Book</a>
     <button class="nav-toggle" aria-label="Open menu" onclick="document.getElementById('navLinks').classList.toggle('open')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <ul class="nav-links" id="navLinks">
           {nav}
-          <li class="nav-line-item"><a class="nav-cta nav-cta-line" href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener">LINE OA</a></li>
-          <li><a class="nav-cta" href="index.html#app">Get the App</a></li>
+          <li class="nav-actions"><a class="nav-app" href="index.html#app">Get the App</a></li>
+          <li class="nav-book"><a class="nav-cta" href="book.html">Book now</a></li>
     </ul>
   </nav>
 </header>
@@ -186,8 +195,9 @@ def shell(page, title, body, desc):
         <h4>Explore</h4>
         <ul>
           <li><a href="pickleball.html">Pickleball</a></li>
-          <li><a href="classes.html">Classes</a></li>
+          <li><a href="classes.html">Fitness Classes</a></li>
           <li><a href="training.html">Personal Training</a></li>
+          <li><a href="open-gym-ice-bath.html">Open Gym &amp; Ice Bath</a></li>
           <li><a href="events.html">Events</a></li>
         </ul>
       </div>
@@ -236,6 +246,143 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 def esc_braces(s):  # body content is plain, only the shell uses f-string
     return s
 
+SERVICES = {"court": "Pickleball court", "icebath": "Ice bath", "opengym": "Open gym", "pt": "Personal training",
+            "coaching": "Pickleball coaching", "classes": "Fitness Classes"}
+ALL_SERVICES = list(SERVICES)
+BOOKING_WIDGET = """<section class="section">
+  <div class="wrap" id="booking">
+    <p class="form-note" id="bookMsg" role="alert" hidden></p>
+    <div class="account-bar" id="accountBar" hidden>
+      <span id="accountWho"></span>
+      <button type="button" class="link-btn" id="barSignIn">Sign in</button>
+      <button type="button" class="link-btn" id="barRegister">Create account</button>
+      <button type="button" class="link-btn" id="barSignOut" hidden>Sign out</button>
+    </div>
+    <noscript><p class="form-note">Online booking needs JavaScript. Book on the KROSS App or message us on LINE.</p></noscript>
+    <div class="book-panel" id="bookOff" hidden>
+      <h3>Book your session</h3>
+      <p class="book-summary">Online booking on this site opens soon.</p>
+      <p class="book-note">For now, book on the KROSS App or message us on LINE.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-green" href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener">Message us on LINE</a>
+        <a class="btn btn-outline dark-context" href="https://apps.apple.com/us/app/kross-padel/id6741785490" target="_blank" rel="noopener">App for iPhone</a>
+        <a class="btn btn-outline dark-context" href="https://play.google.com/store/apps/details?id=com.krosspadel.bookandgo" target="_blank" rel="noopener">App for Android</a>
+      </div>
+    </div>
+    <div id="bookingTool">
+      <div id="step-pick">
+        <div class="chips" role="group" aria-label="What to book">
+__CHIPS__
+        </div>
+        <div class="chips" id="dates" role="group" aria-label="Day"></div>
+        <div class="slots" id="slots" aria-live="polite"></div>
+        <p class="book-note">Times are Bangkok time. Online booking opens 10 days ahead.</p>
+      </div>
+
+      <div class="book-panel" id="step-who" hidden>
+        <h3>How do you want to book?</h3>
+        <p class="book-summary" id="whoSummary"></p>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-green" id="whoSignIn">Sign in</button>
+          <button type="button" class="btn btn-outline dark-context" id="whoRegister">Create account</button>
+          <button type="button" class="btn btn-outline dark-context" id="whoGuest">Continue as guest</button>
+        </div>
+        <p class="book-note">An account keeps your bookings on any device and fills in your details.</p>
+        <div class="hero-ctas"><button type="button" class="link-btn" id="whoBack">Back</button></div>
+      </div>
+
+      <div class="book-panel" id="step-account" hidden>
+        <h3 id="accountTitle">Sign in</h3>
+        <form id="accountForm">
+          <div class="field" data-for="register"><label for="ac-name">Full name</label><input id="ac-name" autocomplete="name" required minlength="2" maxlength="80"></div>
+          <div class="field" data-for="signin register forgot"><label for="ac-email">Email</label><input id="ac-email" type="email" autocomplete="email" required maxlength="120"></div>
+          <div class="field" data-for="register"><label for="ac-phone">Phone, with country code</label><input id="ac-phone" type="tel" autocomplete="tel" required placeholder="+66 81 234 5678"></div>
+          <div class="field" data-for="signin register newpassword"><label for="ac-password">Password</label><input id="ac-password" type="password" required minlength="8" maxlength="72"></div>
+          <button class="btn btn-green" type="submit" id="accountBtn">Sign in</button>
+        </form>
+        <p class="book-note" id="accountNote" role="status" hidden></p>
+        <p class="book-note" data-for="register">We keep your name, email, phone and upcoming bookings for your account. See our <a href="privacy.html">privacy policy</a>.</p>
+        <div class="hero-ctas">
+          <button type="button" class="link-btn" data-for="signin" data-go="forgot">Forgot password?</button>
+          <button type="button" class="link-btn" data-for="signin" data-go="register">Create account</button>
+          <button type="button" class="link-btn" data-for="register forgot" data-go="signin">I have an account</button>
+          <button type="button" class="link-btn" id="accountGuest">Continue as guest</button>
+          <button type="button" class="link-btn" id="accountBack">Back</button>
+        </div>
+      </div>
+
+      <div class="book-panel" id="step-details" hidden>
+        <h3>Your details</h3>
+        <p class="book-summary" id="summary"></p>
+        <form id="detailsForm">
+          <div class="field"><label for="bf-name">Full name</label><input id="bf-name" name="name" autocomplete="name" required minlength="2" maxlength="80"></div>
+          <div class="field"><label for="bf-email">Email</label><input id="bf-email" name="email" type="email" autocomplete="email" required maxlength="120"></div>
+          <div class="field"><label for="bf-phone">Phone, with country code</label><input id="bf-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+66 81 234 5678"></div>
+          <button class="btn btn-green" type="submit" id="submitBtn">Continue to payment</button>
+        </form>
+        <p class="book-note">Your details go to Book and Go, which runs our calendar and payments. See our <a href="privacy.html">privacy policy</a>.</p>
+        <div class="hero-ctas"><button type="button" class="btn btn-outline dark-context" id="backBtn">Back</button></div>
+      </div>
+
+      <div class="book-panel" id="step-pay" hidden>
+        <h3>Your time is held</h3>
+        <p class="book-summary" id="paySummary"></p>
+        <p class="book-note">Payment opens in a new tab on Book and Go. Pay within 10 minutes or the time is released. Keep this page open and it updates when you have paid. Time left: <strong id="countdown"></strong></p>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-green" id="payBtn">Pay</button>
+          <button type="button" class="btn btn-outline dark-context" id="releaseBtn">Cancel</button>
+        </div>
+      </div>
+
+      <div class="book-panel" id="step-done" hidden aria-live="polite">
+        <h3 id="doneTitle"></h3>
+        <p class="book-summary" id="doneText"></p>
+        <p class="book-note" id="doneCancel" hidden></p>
+        <div class="field" id="doneLink" hidden><label for="bf-link">Your cancellation link. Save it.</label><input id="bf-link" readonly></div>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-outline dark-context" id="copyBtn" hidden>Copy link</button><button type="button" class="btn btn-green" id="againBtn">Book another time</button></div>
+      </div>
+    </div>
+    <div class="book-panel" id="step-manage" hidden aria-live="polite">
+      <h3 id="manageTitle">Your booking</h3>
+      <p class="book-summary" id="manageText"></p>
+      <p class="book-note" id="manageNote"></p>
+      <div class="hero-ctas">
+        <button type="button" class="btn btn-green" id="cancelBtn" hidden>Cancel booking</button>
+        <button type="button" class="btn btn-outline dark-context" id="manageBack">Back</button>
+      </div>
+    </div>
+    <div id="myBookings" hidden>
+      <h3>Your bookings</h3>
+      <div class="slots" id="myList"></div>
+    </div>
+    <p class="book-note" id="cancelRules">Cancel online up to 24 hours before (court, coaching, personal training) or 12 hours before (ice bath, open gym). For classes, <a href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener">message us on LINE</a> at least 24 hours before. Memberships and packs are booked in the KROSS App.</p>
+  </div>
+</section>
+<script src="assets/account.js?v=__ACCOUNT_JS_VER__" defer></script>
+<script src="assets/book.js?v=__BOOK_JS_VER__" defer></script>
+"""
+
+
+def booking_widget(services):
+    chips = "\n".join(f'          <button type="button" class="chip" data-service="{k}">{SERVICES[k]}</button>' for k in services)
+    return BOOKING_WIDGET.replace("__CHIPS__", chips).replace("__BOOK_JS_VER__", BOOK_JS_VER).replace("__ACCOUNT_JS_VER__", ACCOUNT_JS_VER)
+
+
+# One short line per class. A class that is new in Book and Go shows its first sentence instead.
+BLURBS = {
+    "ALL LEVELS - Gravity Lab (Calisthenics)": "Build bodyweight strength, control and mobility. Every exercise scales to your level.",
+    "ADVANCED - Gravity Lab (Calisthenics)": "Handstands, muscle-up progressions and advanced core work, for a solid training base.",
+    "Hybrid Training Essentials": "Learn the fundamentals, movement standards, pacing and race format of Hybrid training.",
+    "Road to Hybrid fitness event": "Build the strength, endurance and race skills to prepare for your next event.",
+    "Athlete Lab": "Sports-focused training to improve your speed, agility, coordination and power.",
+    "Booty & Core Burn": "Strength, endurance and functional moves for stronger glutes and a stable core.",
+    "ROOFTOP RISE & GRIND": "Start your Sunday with a full body mix of strength and cardio. All levels welcome.",
+    "SUNSET FITNESS SOCIAL": "End the weekend with strength, cardio and team challenges as the sun goes down.",
+}
+CLASS_CARDS = "\n".join(
+    f'      <div class="card"><h3>{html.escape(n, quote=False)}</h3><p>{html.escape(t, quote=False)}</p></div>' for n, t in BLURBS.items())
+
 BODIES = {}
 
 BODIES["index.html"] = """
@@ -253,14 +400,15 @@ BODIES["index.html"] = """
     <h1>Train above<br>the city</h1>
     <p class="lead">Sunset pickleball, sleds against the skyline, and an ice bath waiting when you have earned it. Eight floors above the noise, this is training the way Bangkok has never seen it.</p>
     <div class="hero-ctas">
-      <a class="btn btn-solid" href="classes.html">Explore group classes</a>
-      <a class="btn btn-solid" href="pickleball.html">Book the court</a>
+      <a class="btn btn-solid" href="classes.html">Explore fitness classes</a>
+      <a class="btn btn-solid" href="book.html?s=court">Book the court</a>
     </div>
     <div class="hero-meta courtline light">
       <div>Pickleball</div>
       <div>Ice bath</div>
-      <div>Outdoor strength park</div>
-      <div>Training studio</div>
+      <div>Functional area</div>
+      <div>Indoor gym</div>
+      <div>Bar</div>
     </div>
   </div>
 </section>
@@ -286,27 +434,64 @@ BODIES["index.html"] = """
       <span class="eyebrow">Facilities</span>
       <h2>Built for people who train</h2>
     </div>
-    <div class="grid grid-4 reveal">
+    <div class="grid facilities reveal">
       <a class="facility" href="pickleball.html">
+        <img src="assets/img/court.jpg" alt="KROSS PARK rooftop pickleball court at night" loading="lazy">
         <span class="fnum">Court</span>
         <h3 class="courtline light">Pickleball</h3>
         <p>One dedicated court with a retractable roof for shade and light rain. Book it by the hour.</p>
       </a>
-      <a class="facility" href="pickleball.html#recovery">
+      <a class="facility" href="open-gym-ice-bath.html">
+        <img src="assets/img/icebath.jpg" alt="Ice bath on the KROSS PARK rooftop with the Bangkok skyline behind" loading="lazy">
         <span class="fnum">Recovery</span>
         <h3 class="courtline light">Ice bath</h3>
         <p>A rooftop ice bath with a skyline view. Finish your session the hard way, feel it for days.</p>
       </a>
-      <a class="facility" href="training.html#open-gym">
+      <a class="facility" href="open-gym-ice-bath.html">
+        <img src="assets/img/events-2.jpg" alt="Outdoor calisthenics rig and sled track at KROSS PARK" loading="lazy">
         <span class="fnum">Outdoor</span>
-        <h3 class="courtline light">Strength park</h3>
-        <p>Calisthenics rig and HYROX equipment in the open air, with the skyline as your gym wall. Open gym sessions from ฿300.</p>
+        <h3 class="courtline light">Functional area</h3>
+        <p>HYROX and calisthenics equipment in the open air, with the skyline all around.</p>
       </a>
       <a class="facility" href="training.html">
+        <img src="assets/img/studio.jpg" alt="Training session in the KROSS PARK indoor gym" loading="lazy">
         <span class="fnum">Indoor</span>
-        <h3 class="courtline light">The studio</h3>
-        <p>An indoor gym built for focused 1:1 personal training. Your coach, your plan, no crowds.</p>
+        <h3 class="courtline light">Indoor gym</h3>
+        <p>Fully functional free weights and gym equipment, for personal training and open gym.</p>
       </a>
+      <div class="facility">
+        <img src="assets/img/bar.jpg" alt="The KROSS PARK rooftop bar with its green and white awning" loading="lazy">
+        <span class="fnum">Drinks</span>
+        <h3 class="courtline light">Bar</h3>
+        <p>Alcoholic and non-alcoholic beverages on the rooftop.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OPEN GYM & ICE BATH ============ -->
+<section class="section" id="open-gym-ice-bath">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Train &amp; recover</span>
+      <h2>Open gym<br>&amp; ice bath</h2>
+      <p class="lead">Train on your own, then take the plunge. Book either one online.</p>
+    </div>
+    <div class="cards reveal">
+      <div class="card">
+        <div class="split-media"><img src="assets/img/open-gym.jpg" alt="KROSS PARK indoor gym with squat rack, benches and dumbbells" loading="lazy"></div>
+        <span class="tag">Indoor &amp; outdoor</span>
+        <h3>Open gym</h3>
+        <p>Gym fully equipped with free weights, racks, calisthenics and HYROX equipment. Bring your own program. ฿200 per session.</p>
+        <div><a class="btn btn-green" href="book.html?s=opengym">Book open gym</a></div>
+      </div>
+      <div class="card">
+        <div class="split-media"><img src="assets/img/icebath.jpg" alt="Ice bath on the KROSS PARK rooftop with the Bangkok skyline behind" loading="lazy"></div>
+        <span class="tag">Recovery</span>
+        <h3>Ice bath</h3>
+        <p>Cold water recovery with a skyline view. ฿500 per session.</p>
+        <div><a class="btn btn-green" href="book.html?s=icebath">Book the ice bath</a></div>
+      </div>
     </div>
   </div>
 </section>
@@ -315,33 +500,34 @@ BODIES["index.html"] = """
 <section class="section section-sage">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">Group classes</span>
+      <span class="eyebrow">Fitness classes</span>
       <h2>Coached sessions, real standards</h2>
       <p class="lead">Every class at KROSS PARK is run by a professional coach. Pick your discipline, pick your plan, show up.</p>
     </div>
+    <div class="photo-wide reveal"><img src="assets/img/classes-wallball.jpg" alt="A wall ball squat during a KROSS PARK rooftop class" loading="lazy"></div>
     <div class="cards reveal">
       <div class="card">
-        <span class="tag">Compete</span>
-        <h3>HYROX</h3>
-        <p>From your first sled push to race day. Structured HYROX prep with the real equipment.</p>
+        <span class="tag">Calisthenics</span>
+        <h3>Gravity Lab</h3>
+        <p>Bodyweight strength, control and mobility, with an all levels class and an advanced class.</p>
       </div>
       <div class="card">
-        <span class="tag">Lift</span>
-        <h3>Strength</h3>
-        <p>Barbell Club, Power Lab and more. Compound lifts, progressive overload, real numbers.</p>
+        <span class="tag">Hybrid</span>
+        <h3>Hybrid training</h3>
+        <p>Hybrid Training Essentials for the fundamentals, Road to Hybrid to prepare for your next event.</p>
       </div>
       <div class="card">
-        <span class="tag">StrongHer</span>
-        <h3>Women's strength</h3>
-        <p>StrongHer 40+ and StrongHer Elevate. Strength programs built for women, at every level.</p>
+        <span class="tag">Strength &amp; performance</span>
+        <h3>Athlete Lab, Booty &amp; Core Burn</h3>
+        <p>Speed, agility and power, or stronger glutes and a more stable core.</p>
       </div>
       <div class="card">
-        <span class="tag">Move</span>
-        <h3>Move &amp; restore</h3>
-        <p>Animal Flow, Motion Lab and Reset &amp; Restore. Mobility, control and recovery that transfers.</p>
+        <span class="tag">Sundays</span>
+        <h3>Rooftop sessions</h3>
+        <p>Rooftop Rise &amp; Grind and Sunset Fitness Social, full body workouts with a view.</p>
       </div>
     </div>
-    <p class="reveal" style="margin-top:22px; font-weight:700">13 class formats on the timetable. All run by professional coaches.</p>
+    <p class="reveal" style="margin-top:22px; font-weight:700">All run by professional coaches. ฿600 per class.</p>
     <div style="margin-top:36px" class="reveal">
       <a class="btn btn-green" href="classes.html">See classes &amp; membership</a>
     </div>
@@ -351,8 +537,8 @@ BODIES["index.html"] = """
 <!-- ============ EVENTS TEASER ============ -->
 <section class="section">
   <div class="wrap split reveal">
-    <div class="split-media">
-      <img src="assets/img/events.jpg" alt="KROSS PARK sign against the Bangkok skyline" loading="lazy">
+    <div class="split-media natural">
+      <img src="assets/img/events-group.jpg" alt="Group photo of a KROSS PARK rooftop event" loading="lazy">
     </div>
     <div>
       <span class="eyebrow" style="color:var(--forest-700)">The venue</span>
@@ -423,12 +609,13 @@ BODIES["pickleball.html"] = """
       <div class="table-scroll"><table class="rates">
         <tr><th>Booking</th><th>Rate</th></tr>
         <tr><td><strong>Court hire, 1 hour</strong></td><td>฿800</td></tr>
-        <tr><td><strong>1:1 coaching, 1 hour</strong></td><td>฿1,500</td></tr>
+        <tr><td><strong>1:1 coaching, 1 hour</strong></td><td>฿1,600</td></tr>
         <tr><td><strong>Extra player in a coached session</strong></td><td>฿200 per player</td></tr>
         <tr><td><strong>Racket rental</strong></td><td>฿100</td></tr>
         <tr><td><strong>Ice bath session</strong></td><td>฿500 per person</td></tr>
       </table></div>
-      <p style="margin-top:18px; font-size:.95rem">Book your slot on the KROSS App. It takes a minute.</p>
+      <div class="hero-ctas" style="margin-top:18px"><a class="btn btn-green" href="book.html?s=court">Book the court online</a></div>
+      <p style="margin-top:18px; font-size:.95rem">Or book on the KROSS App.</p>
       <div style="margin-top:22px"><div class="store-btns">
       <a class="store-btn" style="background:var(--forest-700); color:var(--white)" href="https://apps.apple.com/us/app/kross-padel/id6741785490" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
@@ -461,94 +648,36 @@ BODIES["pickleball.html"] = """
 </section>
 """
 
+BODIES["book.html"] = """
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Book online</span>
+    <h1>Pick your<br>time</h1>
+    <p class="lead">Court, ice bath, open gym, coaching and classes. Pick a time, pay online, done. No account needed.</p>
+  </div>
+</section>
+
+__BOOKING__
+""".replace("__BOOKING__", booking_widget(ALL_SERVICES))
+
 BODIES["classes.html"] = """
 <section class="page-hero">
   <div class="wrap">
-    <span class="eyebrow">Group classes · Membership</span>
+    <span class="eyebrow">Fitness classes</span>
     <h1>Coached, not<br>just supervised</h1>
-    <p class="lead">13 class formats, all run by professional coaches. Join the Club for unlimited classes, or buy a pack and use it your way.</p>
+    <p class="lead" id="classFacts">฿600 per class · Max 6 to 8 people</p>
+    <div class="hero-ctas"><a class="btn btn-solid" href="book.html?s=classes">Book your class</a></div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow" style="color:var(--forest-700)">The classes</span>
-      <h2>Find your discipline</h2>
+    <div class="photo-wide reveal"><img src="assets/img/classes-wallball.jpg" alt="A wall ball squat during a KROSS PARK rooftop class"></div>
+    <div class="cards reveal" id="classList" data-blurbs="__BLURBS__">
+__CARDS__
     </div>
-    <div class="cards reveal">
-      <div class="card">
-        <span class="tag">HYROX</span>
-        <h3>Start on Hyrox</h3>
-        <p>The fundamentals of HYROX: the core movements, pacing and workout structure. The right first step.</p>
-      </div>
-      <div class="card hidden-class">
-        <span class="tag">HYROX</span>
-        <h3>Road to Hyrox</h3>
-        <p>Progressive conditioning that builds the strength, endurance and race specific skills to get you to the start line.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Strength</span>
-        <h3>Power Lab</h3>
-        <p>Compound lifts and explosive movements to build serious strength and athletic power.</p>
-      </div>
-      <div class="card">
-        <span class="tag">StrongHer</span>
-        <h3>StrongHer 40+</h3>
-        <p>Strength for women over 40. Muscle maintenance, bone health, mobility and functional fitness.</p>
-      </div>
-      <div class="card hidden-class">
-        <span class="tag">StrongHer</span>
-        <h3>StrongHer Elevate</h3>
-        <p>Intermediate to advanced women's strength. Lean muscle, confidence and lifting technique.</p>
-      </div>
-      <div class="card hidden-class">
-        <span class="tag">Strength</span>
-        <h3>Booty &amp; Core Burn</h3>
-        <p>Glutes, hips and core through focused strength and endurance work.</p>
-      </div>
-      <div class="card hidden-class">
-        <span class="tag">Performance</span>
-        <h3>Athletic Performance</h3>
-        <p>Speed, agility, power and coordination. Train like an athlete, move like one everywhere else.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Cardio</span>
-        <h3>Latin Fire</h3>
-        <p>High energy cardio dance with Latin music and choreography. Sweat, smile, repeat.</p>
-      </div>
-      <div class="card hidden-class">
-        <span class="tag">Functional</span>
-        <h3>Bodyweight &amp; Suspension</h3>
-        <p>Bodyweight and suspension training for strength, stability and mobility that holds up in real life.</p>
-      </div>
-      <div class="card hidden-class">
-        <span class="tag">Move</span>
-        <h3>Motion Lab</h3>
-        <p>Mobility, flexibility, balance and coordination. The class that makes every other class better.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Move</span>
-        <h3>Animal Flow</h3>
-        <p>Ground based movement inspired by animal locomotion. Mobility, core strength and total body control.</p>
-      </div>
-      <div class="card hidden-class">
-        <span class="tag">Strength</span>
-        <h3>Barbell Club</h3>
-        <p>Squats, deadlifts, presses and Olympic lift variations. Technique first, progressive overload always.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Recover</span>
-        <h3>Reset &amp; Restore</h3>
-        <p>Stretching, mobility, breathwork and gentle movement to reduce soreness and recover properly.</p>
-      </div>
-    </div>
-    <div class="reveal" style="margin-top:28px">
-      <button class="btn btn-green" id="showAllClasses" onclick="document.querySelector('.cards').classList.add('expanded'); this.style.display='none'">Show all 13 classes</button>
-    </div>
-    <div class="placeholder-note reveal" style="margin-top:28px">
-      Weekly schedule coming soon. Check the KROSS App or join the WhatsApp Community for this week's timetable.
-      <!-- SCHEDULE PLACEHOLDER: replace this block with the timetable when ready -->
+    <div class="hero-ctas reveal" style="margin-top:28px">
+      <a class="btn btn-green" href="book.html?s=classes">Book your class</a>
     </div>
   </div>
 </section>
@@ -558,48 +687,28 @@ BODIES["classes.html"] = """
     <div class="section-head reveal">
       <span class="eyebrow">Club membership</span>
       <h2>Unlimited classes</h2>
-      <p class="lead">One membership, every class on the timetable, plus member perks across the park. Longer commitment, better rate.</p>
     </div>
     <div class="plans reveal">
       <div class="plan">
-        <span class="tag" style="font-size:.74rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--forest-600)">Monthly</span>
-        <h3>Club monthly</h3>
+        <h3>Monthly</h3>
         <div class="price">฿5,000<small>/month</small></div>
-        <ul>
-          <li>Unlimited group classes</li>
-          <li>Monthly member perks included</li>
-          <li>No lock in</li>
-        </ul>
+        <ul><li>No lock in</li></ul>
         <a class="btn btn-green" href="index.html#app">Join on the app</a>
       </div>
       <div class="plan">
-        <span class="tag" style="font-size:.74rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--forest-600)">Quarterly</span>
-        <h3>Club quarterly</h3>
+        <h3>Quarterly</h3>
         <div class="price">฿14,000<small>/3 months</small></div>
-        <ul>
-          <li>Unlimited group classes</li>
-          <li>Monthly member perks included</li>
-          <li>Works out at ฿4,667 per month</li>
-        </ul>
+        <ul><li>฿4,667 per month</li></ul>
         <a class="btn btn-green" href="index.html#app">Join on the app</a>
       </div>
       <div class="plan featured">
-        <span class="tag" style="font-size:.74rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--sage)">Annual · Best value</span>
-        <h3>Club annual</h3>
+        <h3>Annual · Best value</h3>
         <div class="price">฿48,000<small>/year</small></div>
-        <ul>
-          <li>Unlimited group classes</li>
-          <li>Monthly member perks included</li>
-          <li>Works out at ฿4,000 per month</li>
-        </ul>
+        <ul><li>฿4,000 per month</li></ul>
         <a class="btn btn-solid" href="index.html#app">Join on the app</a>
       </div>
     </div>
-    <p class="reveal" style="margin-top:18px; font-size:.95rem">Not on the app yet? <a href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener" style="font-weight:700">Message us on LINE</a> and we set you up.</p>
-    <div class="card reveal" style="margin-top:22px">
-      <span class="tag">Member perks</span>
-      <p>Every month: 2 ice bath sessions, 1 pickleball session (full court, event or open match) and 1 free event. Plus 20% off merchandising and drinks, always.</p>
-    </div>
+    <p class="reveal" style="margin-top:22px">Every month members get 2 ice bath sessions, 1 pickleball session, 1 event and 20% off drinks and merchandise.</p>
   </div>
 </section>
 
@@ -607,13 +716,11 @@ BODIES["classes.html"] = """
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow" style="color:var(--forest-700)">Class packs</span>
-      <h2>Prefer to pay as you train?</h2>
-      <p class="lead">Buy a pack of sessions and book the classes you want, when you want them.</p>
+      <h2>Pay as you train</h2>
     </div>
     <div class="reveal">
       <div class="table-scroll"><table class="rates">
-        <tr><th>Pack</th><th>Sessions</th><th>Price</th><th>Per session</th><th>Valid for</th></tr>
-        <tr><td><strong>Single class</strong></td><td>1</td><td>฿700</td><td>฿700</td><td>—</td></tr>
+        <tr><th>Pack</th><th>Classes</th><th>Price</th><th>Per class</th><th>Valid for</th></tr>
         <tr><td><strong>Starter</strong></td><td>10</td><td>฿4,500</td><td>฿450</td><td>3 months</td></tr>
         <tr><td><strong>Essential</strong></td><td>20</td><td>฿8,000</td><td>฿400</td><td>4 months</td></tr>
         <tr><td><strong>Signature</strong></td><td>30</td><td>฿10,500</td><td>฿350</td><td>5 months</td></tr>
@@ -621,7 +728,9 @@ BODIES["classes.html"] = """
     </div>
   </div>
 </section>
-"""
+<script src="assets/classes.js?v=__CLASSES_JS_VER__" defer></script>
+""".replace("__CLASSES_JS_VER__", CLASSES_JS_VER).replace("__CARDS__", CLASS_CARDS).replace(
+    "__BLURBS__", html.escape(json.dumps(BLURBS), quote=True))
 
 BODIES["training.html"] = """
 <section class="page-hero">
@@ -640,7 +749,7 @@ BODIES["training.html"] = """
       <p class="lead" style="margin-top:16px">Every PT journey at KROSS PARK starts with an assessment. Your coach maps where you are, where you want to be, and builds the program that gets you there.</p>
       <p style="margin-top:16px; max-width:34em">Sessions run 1:1 or as a duo in our indoor studio, built for focused work, with the rooftop strength park and ice bath available when your program calls for them. Strength, fat loss, HYROX prep, return from injury, sport specific work. Whatever the goal, it gets a plan.</p>
       <div style="margin-top:26px">
-        <a class="btn btn-green" href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener">Book your assessment on LINE</a>
+        <a class="btn btn-green" href="book.html?s=pt">Book your PT session</a>
       </div>
     </div>
     <div class="split-media">
@@ -673,37 +782,39 @@ BODIES["training.html"] = """
   </div>
 </section>
 
-<section class="section" id="open-gym">
+"""
+
+BODIES["open-gym-ice-bath.html"] = """
+<section class="page-hero">
   <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow" style="color:var(--forest-700)">Open gym</span>
-      <h2>Train on your own terms</h2>
-      <p class="lead">Prefer to run your own program? Book an open gym session and train in the outdoor strength park, with the calisthenics rig and HYROX equipment against the skyline.</p>
-    </div>
-    <div class="reveal">
-      <div class="table-scroll"><table class="rates">
-        <tr><th>Session</th><th>Price</th><th>Notes</th></tr>
-        <tr><td><strong>Open gym session</strong></td><td>฿300</td><td>Single session</td></tr>
-      </table></div>
-      <p style="margin-top:18px; font-size:.95rem">Book your session on the KROSS App.</p>
-      <div style="margin-top:22px"><div class="store-btns">
-      <a class="store-btn" style="background:var(--forest-700); color:var(--white)" href="https://apps.apple.com/us/app/kross-padel/id6741785490" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-        <span>App Store<small>Download for iOS</small></span>
-      </a>
-      <a class="store-btn" style="background:var(--forest-700); color:var(--white)" href="https://play.google.com/store/apps/details?id=com.krosspadel.bookandgo" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 1.8c-.4.2-.6.6-.6 1.1v18.2c0 .5.2.9.6 1.1l10.2-10.2L3.6 1.8zm11.5 8.9L6.9 2.5l10 5.7-1.8 2.5zm3.6 2.6c.7-.5.7-1.7 0-2.2l-2.1-1.2-2 2.3 2 2.3 2.1-1.2zM6.9 21.5l8.2-8.2 1.8 2.5-10 5.7z"/></svg>
-        <span>Google Play<small>Download for Android</small></span>
-      </a>
-      <a class="store-btn" style="background:var(--forest-700); color:var(--white)" href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.64 2 10.13c0 4.03 3.57 7.4 8.4 8.03.33.07.77.22.88.5.1.26.07.66.03.92l-.14.86c-.04.26-.2 1 .88.55 1.08-.46 5.82-3.43 7.94-5.87C21.53 13.53 22 11.9 22 10.13 22 5.64 17.52 2 12 2zM8.6 12.9H6.5a.5.5 0 0 1-.5-.5V8.6a.5.5 0 0 1 1 0v3.3h1.6a.5.5 0 0 1 0 1zm1.9-.5a.5.5 0 0 1-1 0V8.6a.5.5 0 0 1 1 0v3.8zm4.5 0a.5.5 0 0 1-.9.3l-1.9-2.6v2.3a.5.5 0 0 1-1 0V8.6a.5.5 0 0 1 .9-.3l1.9 2.6V8.6a.5.5 0 0 1 1 0v3.8zm3.3-2.4a.5.5 0 0 1 0 1h-1.6v.9h1.6a.5.5 0 0 1 0 1h-2.1a.5.5 0 0 1-.5-.5V8.6a.5.5 0 0 1 .5-.5h2.1a.5.5 0 0 1 0 1h-1.6v.9h1.6z"/></svg>
-        <span>LINE<small>Book with the team, no app needed</small></span>
-      </a>
-    </div></div>
+    <span class="eyebrow">Train &amp; recover</span>
+    <h1>Open gym<br>&amp; ice bath</h1>
+    <p class="lead">Train on your own, then take the plunge.</p>
+    <div class="hero-ctas"><a class="btn btn-solid" href="#booking">Book now</a></div>
+  </div>
+</section>
+
+<section class="section section-sage">
+  <div class="wrap">
+    <div class="cards reveal">
+      <div class="card">
+        <div class="split-media"><img src="assets/img/open-gym.jpg" alt="KROSS PARK indoor gym with squat rack, benches and dumbbells"></div>
+        <span class="tag">Indoor &amp; outdoor · ฿200</span>
+        <h3>Open gym</h3>
+        <p>Gym fully equipped with free weights, racks, calisthenics and HYROX equipment. Bring your own program.</p>
+      </div>
+      <div class="card">
+        <div class="split-media"><img src="assets/img/icebath.jpg" alt="Ice bath on the KROSS PARK rooftop with the Bangkok skyline behind"></div>
+        <span class="tag">Recovery · ฿500</span>
+        <h3>Ice bath</h3>
+        <p>Cold water recovery with a skyline view.</p>
+      </div>
     </div>
   </div>
 </section>
-"""
+
+__BOOKING__
+""".replace("__BOOKING__", booking_widget(["opengym", "icebath"]))
 
 BODIES["events.html"] = """
 <section class="page-hero">
@@ -751,8 +862,8 @@ BODIES["events.html"] = """
 
 <section class="section section-dark on-dark">
   <div class="wrap split reveal">
-    <div class="split-media">
-      <img src="assets/img/events-2.jpg" alt="Outdoor strength park at KROSS PARK with monkey bars and sled track at sunset" loading="lazy">
+    <div class="split-media natural">
+      <img src="assets/img/events-group.jpg" alt="Group photo of a KROSS PARK rooftop event" loading="lazy">
     </div>
     <div>
       <span class="eyebrow" style="color:var(--sage)">The details</span>
@@ -802,7 +913,7 @@ BODIES["contact.html"] = """
           <select id="f-interest" name="interest" required>
             <option value="">Choose one</option>
             <option>Pickleball booking</option>
-            <option>Group classes and membership</option>
+            <option>Fitness classes and membership</option>
             <option>Personal training</option>
             <option>Hosting an event</option>
             <option>Something else</option>
@@ -880,7 +991,7 @@ BODIES["privacy.html"] = """
   <div class="wrap">
     <span class="eyebrow">Privacy</span>
     <h1>Privacy<br>policy</h1>
-    <p class="lead">What we collect on krosspark.club, why, and how to reach us about it. Last updated 22 October 2026.</p>
+    <p class="lead">What we collect on krosspark.club, why, and how to reach us about it. Last updated 29 December 2026.</p>
   </div>
 </section>
 
@@ -892,11 +1003,17 @@ BODIES["privacy.html"] = """
     <h3>Enquiry form</h3>
     <p style="margin:10px 0 28px">When you send the form on our contact page we receive your name, email, phone number if you give it, what you are interested in and your message. The form is delivered by FormSubmit (formsubmit.co), which passes it to our inbox. We use it only to answer you. We do not sell or share it.</p>
 
+    <h3>Online booking</h3>
+    <p style="margin:10px 0 28px">When you book on this site we pass your name, email, phone number and the time you chose to Book and Go, which runs our calendar, creates a customer record from your email and takes the payment on its own page. We use these details to run your booking. The booking, with your name, email and phone number, is also emailed to our team through Resend (resend.com). We do not receive or store your card details on this site. Your browser keeps a private link to your booking on your device so you can cancel it.</p>
+
+    <h3>Website account</h3>
+    <p style="margin:10px 0 28px">An account is optional: you can always book as a guest. If the booking page offers accounts and you create one, your name, email, phone number, password and upcoming bookings are stored by Supabase (supabase.com), which runs the sign-in for us. Your password goes straight to Supabase and is stored only in protected, scrambled form. Your browser keeps you signed in until you sign out. To delete your account, message us.</p>
+
     <h3>Analytics and advertising</h3>
     <p style="margin:10px 0 28px">We use Google Analytics 4 to understand how the site is used, and Google Ads to measure whether our ads lead to a visit, a message or an app download. Both set cookies and record your approximate location, device and pages viewed. Google's own privacy policy applies to that data. You can block these cookies in your browser or with the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out add-on</a>.</p>
 
     <h3>Third parties on the page</h3>
-    <p style="margin:10px 0 28px">The map on the contact page is embedded from Google Maps. Links to the KROSS App, LINE, WhatsApp and Instagram take you to those services, each with its own privacy policy. Bookings and payments happen in the KROSS App, not on this site.</p>
+    <p style="margin:10px 0 28px">The map on the contact page is embedded from Google Maps. Links to the KROSS App, LINE, WhatsApp and Instagram take you to those services, each with its own privacy policy. You can also book in the KROSS App.</p>
 
     <h3>Your rights</h3>
     <p style="margin:10px 0 28px">Under Thailand's Personal Data Protection Act you can ask what we hold about you, ask us to correct it, or ask us to delete it. Email <a href="mailto:krosspark2026@gmail.com">krosspark2026@gmail.com</a> and we handle it.</p>
@@ -927,7 +1044,7 @@ BODIES["404.html"] = """
     <div class="hero-ctas">
       <a class="btn btn-solid" href="index.html">Home</a>
       <a class="btn btn-outline" href="pickleball.html">Pickleball</a>
-      <a class="btn btn-outline" href="classes.html">Classes</a>
+      <a class="btn btn-outline" href="classes.html">Fitness Classes</a>
       <a class="btn btn-outline" href="training.html">Personal training</a>
     </div>
   </div>
@@ -976,7 +1093,7 @@ LANDINGS = {
         rates_title="Court rates",
         rates=[
             ("Court hire, 1 hour", "฿800"),
-            ("1:1 coaching, 1 hour", "฿1,500"),
+            ("1:1 coaching, 1 hour", "฿1,600"),
             ("Extra player in a coached session", "฿200 per player"),
             ("Racket rental", "฿100"),
             ("Ice bath session", "฿500 per person"),
@@ -985,29 +1102,29 @@ LANDINGS = {
         secondary=("#book", "Book on the app"),
         faq=[
             ("How do I book?", "Download the KROSS App, pick KROSS PARK, choose your hour and confirm. Or message us on LINE or WhatsApp and we book it for you."),
-            ("I have never played. Can I still come?", "Yes. Pickleball is quick to pick up. Rent rackets at the park for ฿100, or book a 1:1 coaching hour for ฿1,500 and add friends at ฿200 each."),
+            ("I have never played. Can I still come?", "Yes. Pickleball is quick to pick up. Rent rackets at the park for ฿100, or book a 1:1 coaching hour for ฿1,600 and add friends at ฿200 each."),
             ("What about the heat and the rain?", "The roof closes over the court for sun and light rain, so most bookings run exactly as planned."),
             ("Where are you?", "5/9 Soi Phrom Si 1, Khlong Tan Nuea, Watthana, Bangkok 10110, in Phrom Phong. Open daily 08:00 to 22:00."),
         ],
         wa_text="Hi KROSS PARK, I saw your ad and would like to book the pickleball court.",
     ),
     "classes": dict(
-        title="Coached Group Classes in Phrom Phong | KROSS PARK Bangkok",
-        desc="Group fitness classes on a rooftop in Phrom Phong, Bangkok. HYROX, strength, StrongHer, mobility and recovery, 13 formats run by professional coaches. Single class ฿700, unlimited from ฿4,000 a month.",
-        eyebrow="Group classes · Phrom Phong, Bangkok",
+        title="Coached Fitness Classes in Phrom Phong | KROSS PARK Bangkok",
+        desc="Group fitness classes on a rooftop in Phrom Phong, Bangkok. Calisthenics, hybrid training, strength and rooftop workouts run by professional coaches. Single class ฿600, unlimited from ฿4,000 a month.",
+        eyebrow="Fitness classes · Phrom Phong, Bangkok",
         h1="Coached classes on a Bangkok rooftop",
-        lead="13 formats, from HYROX prep and barbell strength to mobility and recovery, every one run by a professional coach. Drop in for a single class or join the Club for unlimited training.",
+        lead="From calisthenics and hybrid training to rooftop full body workouts, every class run by a professional coach. Drop in for a single class or join the Club for unlimited training.",
         image="hero-poster.jpg",
         alt="KROSS PARK rooftop training ground above Phrom Phong, Bangkok",
-        meta=["HYROX", "Strength", "StrongHer", "Mobility & recovery"],
+        meta=["Calisthenics", "Hybrid training", "Strength", "Rooftop sessions"],
         proof=[
-            ("13 formats", "HYROX, strength, StrongHer, movement, recovery."),
+            ("Small groups", "6 to 8 people per class."),
             ("Pro coaches", "Every class is coached, not just supervised."),
             ("From ฿350 / class", "Packs of 10, 20 or 30, or unlimited from ฿4,000 a month."),
         ],
         rates_title="Classes & membership",
         rates=[
-            ("Single class", "฿700"),
+            ("Single class", "฿600"),
             ("Starter pack, 10 classes", "฿4,500"),
             ("Essential pack, 20 classes", "฿8,000"),
             ("Signature pack, 30 classes", "฿10,500"),
@@ -1018,7 +1135,7 @@ LANDINGS = {
         book_note="Message us on LINE or WhatsApp with your goal and we book your first class. Classes also live on the KROSS App.",
         secondary=("wa", "WhatsApp"),
         faq=[
-            ("Which class should I start with?", "Tell us your goal on LINE or WhatsApp and we point you to the right format. Start on Hyrox is the entry point to HYROX training, Barbell Club and Power Lab cover strength, and StrongHer 40+ and StrongHer Elevate are strength programs built for women."),
+            ("Which class should I start with?", "Tell us your goal on LINE or WhatsApp and we point you to the right format. Hybrid Training Essentials covers the fundamentals, Gravity Lab (All Levels) builds bodyweight strength, and Athlete Lab works on speed and power."),
             ("What does membership include?", "Unlimited classes, plus every month two ice bath sessions, one pickleball session, one free event, and 20% off merchandise and drinks."),
             ("When are the classes?", "The timetable lives in the KROSS App and our WhatsApp Community. Message us and we send you this week's schedule."),
             ("Where are you?", "5/9 Soi Phrom Si 1, Khlong Tan Nuea, Watthana, Bangkok 10110, in Phrom Phong. Open daily 08:00 to 22:00."),
@@ -1189,15 +1306,17 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 def clean_links(html):
     """Internal links are written as page.html; the server serves clean URLs, so emit those."""
     html = re.sub(r'href="index\.html(#[^"]*)?"', lambda m: f'href="/{m.group(1) or ""}"', html)
-    return re.sub(r'href="([a-z0-9-]+)\.html(#[^"]*)?"', lambda m: f'href="/{m.group(1)}{m.group(2) or ""}"', html)
+    return re.sub(r'href="([a-z0-9-]+)\.html([?#][^"]*)?"', lambda m: f'href="/{m.group(1)}{m.group(2) or ""}"', html)
 
 
 for page, (label, title) in PAGES.items():
     desc = {
-        "index.html": "Rooftop fitness and pickleball in Phrom Phong, Bangkok. Pickleball court, open gym, group classes, 1:1 personal training and an ice bath.",
+        "book.html": "Book online at KROSS PARK Bangkok: pickleball court, ice bath, open gym, personal training, coaching and classes. Pick a time and pay online.",
+        "index.html": "Rooftop fitness and pickleball in Phrom Phong, Bangkok. Pickleball court, open gym, fitness classes, 1:1 personal training and an ice bath.",
         "pickleball.html": "Book Bangkok's rooftop pickleball court at KROSS PARK on the KROSS App. Retractable roof, coaching available, ice bath recovery.",
-        "classes.html": "Group classes at KROSS PARK Bangkok: HYROX, strength, StrongHer, movement and recovery. Club membership from ฿4,000 per month or class packs.",
-        "training.html": "Personal training in Phrom Phong, Bangkok. 1:1 or duo sessions in a dedicated indoor studio, assessment based coaching, plus open gym sessions.",
+        "classes.html": "Fitness classes at KROSS PARK Bangkok: calisthenics, hybrid training, strength and rooftop workouts. Club membership from ฿4,000 per month or class packs.",
+        "training.html": "Personal training in Phrom Phong, Bangkok. 1:1 or duo sessions in a dedicated indoor studio, assessment based coaching.",
+        "open-gym-ice-bath.html": "Book open gym or the ice bath at KROSS PARK Bangkok. Fully equipped gym ฿200, ice bath ฿500. Pick a time and pay online.",
         "events.html": "Hire a rooftop venue in the heart of Bangkok. KROSS PARK is available for brand activations, corporate wellness, tournaments and shoots.",
         "contact.html": "Contact KROSS PARK Bangkok via LINE, WhatsApp or enquiry form. 5/9 Soi Phrom Si 1, Khlong Tan Nuea, Watthana, Bangkok 10110.",
         "privacy.html": "How KROSS PARK handles the data you share on krosspark.club: enquiry form, analytics and advertising cookies, and your rights.",
