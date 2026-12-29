@@ -452,9 +452,10 @@
       else if (from === 'new-password') { chips(); openAccount('newpassword'); }
       else { load(); if (from && from !== 'signed-in') message(from); }
     });
-  }).catch(function (e) {
-    $('bookingTool').hidden = true;
-    message(e.status ? e.message : 'Online booking is not available right now. Book on the app or message us on LINE.');
+  }).catch(function () {
+    // no API key yet, or the booking service is down: point to the app and LINE instead
+    $('bookingTool').hidden = $('cancelRules').hidden = true;
+    $('bookOff').hidden = false;
   });
 
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
