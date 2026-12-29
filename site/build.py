@@ -436,7 +436,7 @@ BODIES["index.html"] = """
     </div>
     <div class="grid facilities reveal">
       <a class="facility" href="pickleball.html">
-        <img src="assets/img/court.jpg" alt="KROSS PARK rooftop pickleball court at night" loading="lazy">
+        <img src="assets/img/court-rooftop.jpg" alt="KROSS PARK rooftop pickleball court from above, with the Bangkok skyline behind" loading="lazy">
         <span class="fnum">Court</span>
         <h3 class="courtline light">Pickleball</h3>
         <p>One dedicated court with a retractable roof for shade and light rain. Book it by the hour.</p>
@@ -448,7 +448,7 @@ BODIES["index.html"] = """
         <p>A rooftop ice bath with a skyline view. Finish your session the hard way, feel it for days.</p>
       </a>
       <a class="facility" href="open-gym-ice-bath.html">
-        <img src="assets/img/events-2.jpg" alt="Outdoor calisthenics rig and sled track at KROSS PARK" loading="lazy">
+        <img src="assets/img/functional-rig.jpg" alt="Sled, calisthenics rig and turf track at KROSS PARK" loading="lazy">
         <span class="fnum">Outdoor</span>
         <h3 class="courtline light">Functional area</h3>
         <p>HYROX and calisthenics equipment in the open air, with the skyline all around.</p>
