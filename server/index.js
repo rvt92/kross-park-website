@@ -10,6 +10,13 @@ const SPACES = { court: 1031, icebath: 1034, opengym: 1200 };
 const COACHED = { pt: 'Fitness', coaching: 'Pickleball' };
 const WINDOW_DAYS = 10;
 const HOLD_MINUTES = 10;  // the most an unpaid time stays blocked
+// Opening hours (Bangkok). Book and Go can list times outside them; we never offer or hold those.
+const OPENS = '08:00';
+const CLOSES = '22:00';
+const whileOpen = (start, end) => {
+  const [from, to] = [start.slice(0, 5), end.slice(0, 5)];
+  return from >= OPENS && from < to && to <= CLOSES;
+};
 // Hours before the start when online cancellation closes.
 const NOTICE_HOURS = { court: 24, pt: 24, coaching: 24, icebath: 12, opengym: 12 };
 const MINUTE = 60_000;
@@ -244,7 +251,7 @@ function createApp({
       throw new UserError(400, 'Unknown service.');
     }
     return [...slots.values()]
-      .filter((s) => upcoming(date, s.start))
+      .filter((s) => upcoming(date, s.start) && whileOpen(s.start, s.end))
       .sort((a, b) => a.start.localeCompare(b.start) || a.minutes - b.minutes);
   }
 
@@ -253,7 +260,7 @@ function createApp({
     const data = await cached('sessions', 2 * MINUTE,
       () => api.getSessions({ from: today(), to: lastDay() }));
     return data.sessions
-      .filter((s) => upcoming(s.date, s.start_time))
+      .filter((s) => upcoming(s.date, s.start_time) && whileOpen(s.start_time, s.end_time))
       .map((s) => ({
         id: s.id, type: s.type, name: s.name, date: s.date, start: s.start_time, end: s.end_time,
         price: s.price, spotsLeft: s.spots_left, full: Boolean(s.full),

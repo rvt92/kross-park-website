@@ -294,3 +294,26 @@ test('a secret Supabase key is never sent to the browser', () => {
   assert.strictEqual(publicAccounts('', 'sb_publishable_abc'), null);
   assert.deepStrictEqual(publicAccounts('https://a.supabase.co/', jwt('anon')).url, 'https://a.supabase.co');
 });
+
+test('never lists or holds a time outside opening hours', async (t) => {
+  const tomorrow = bangkokDate(1);
+  const slot = (start_time, end_time) => ({ court_id: 1034, booking_id: 1, date: tomorrow, start_time, end_time, duration: 60, price: 500 });
+  const api = {
+    getAvailability: async () => ({ available_slots: [
+      slot('07:00:00', '08:00:00'), slot('07:30:00', '08:30:00'), slot('08:00:00', '09:00:00'),
+      slot('21:00:00', '22:00:00'), slot('21:30:00', '22:30:00'), slot('22:00:00', '23:00:00'), slot('23:00:00', '00:00:00'),
+    ] }),
+    createHold: async () => { throw new Error('must not be called'); },
+  };
+  const server = http.createServer(createApp({ api, secret: 'x', log: () => {} }));
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}/api/booking`;
+  const list = await (await fetch(`${base}/times?service=icebath&date=${tomorrow}`)).json();
+  assert.deepEqual(list.times.map((x) => x.start.slice(0, 5)), ['08:00', '21:00']);
+  const res = await fetch(`${base}/hold`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ service: 'icebath', date: tomorrow, start: '07:00:00', minutes: 60, name: 'Test Person', email: 't@example.com', phone: '0812345678' }),
+  });
+  assert.equal(res.status, 409);
+});

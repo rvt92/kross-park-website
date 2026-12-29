@@ -461,6 +461,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--sage); outline-
 .slot span { display: block; font-size: .88rem; margin-top: 4px; }
 .slot:hover:not(:disabled) { background: var(--sage-tint); }
 .slot:disabled { opacity: .5; cursor: default; }
+.times { margin-top: 8px; min-height: 80px; }
+.times-label { font-weight: 800; margin-bottom: 10px; }
+.times-part { font-size: .8rem; text-transform: uppercase; letter-spacing: .14em; margin: 22px 0 10px; }
+.time-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.time-grid .slot { text-align: center; padding: 12px 6px; }
+.time-grid .slot strong { font-size: 1.15rem; }
+.time-grid .slot span { margin-top: 2px; font-size: .8rem; }
 .chip:focus-visible, .slot:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
 .book-panel { background: var(--white); border-top: 3px solid var(--forest-700); padding: 32px 28px; max-width: 34em; }
 .book-panel form { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }

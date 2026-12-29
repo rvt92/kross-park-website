@@ -85,11 +85,67 @@
     return b;
   }
 
+  function duration(m) {
+    return m % 60 ? m + ' min' : m / 60 + (m === 60 ? ' hour' : ' hours');
+  }
+
+  // Court and coaching times: pick how long first, then a start time under Morning, Afternoon or Evening.
+  function showTimes(box, times) {
+    box.textContent = '';
+    if (!times.length) return;
+    var lengths = times.map(function (t) { return t.minutes; })
+      .filter(function (m, i, all) { return all.indexOf(m) === i; })
+      .sort(function (a, b) { return a - b; });
+    if (lengths.indexOf(state.minutes) < 0) state.minutes = lengths[0];
+    function priceOf(m) {
+      var prices = times.filter(function (t) { return t.minutes === m; }).map(function (t) { return t.price; });
+      var low = Math.min.apply(null, prices);
+      return (low === Math.max.apply(null, prices) ? '' : 'from ') + baht(low);
+    }
+    if (lengths.length > 1) {
+      box.appendChild(el('p', 'times-label', 'How long?'));
+      var row = el('div', 'chips');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', 'How long');
+      lengths.forEach(function (m) {
+        var b = el('button', 'chip', duration(m) + ' \u00b7 ' + priceOf(m));
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(m === state.minutes));
+        b.addEventListener('click', function () {
+          state.minutes = m;
+          showTimes(box, times);
+          box.querySelector('.chip[aria-pressed="true"]').focus();
+        });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    } else {
+      box.appendChild(el('p', 'times-label', duration(lengths[0]) + ' \u00b7 ' + priceOf(lengths[0])));
+    }
+    var list = times.filter(function (t) { return t.minutes === state.minutes; });
+    var mixed = priceOf(state.minutes).indexOf('from ') === 0;
+    [['Morning', '00:00', '12:00'], ['Afternoon', '12:00', '17:00'], ['Evening', '17:00', '24:00']].forEach(function (part) {
+      var group = list.filter(function (t) { return t.start >= part[1] && t.start < part[2]; });
+      if (!group.length) return;
+      box.appendChild(el('h3', 'times-part', part[0]));
+      var grid = el('div', 'time-grid');
+      group.forEach(function (t) {
+        var from = t.start.slice(0, 5), to = t.end.slice(0, 5);
+        grid.appendChild(slotButton(from, 'to ' + to + (mixed ? ' \u00b7 ' + baht(t.price) : ''), function () {
+          choose({ date: state.date, start: t.start, minutes: t.minutes, price: t.price,
+            label: NAMES[state.service] + ', ' + dayLabel(state.date) + ', ' + from + ' to ' + to });
+        }));
+      });
+      box.appendChild(grid);
+    });
+  }
+
   function load() {
     var no = ++loadNo, box = $('slots');
     state.choice = null;
     chips();
     show('pick');
+    box.className = state.service === 'classes' ? 'slots' : 'times';
     box.textContent = 'Loading...';
     var request = state.service === 'classes'
       ? api('sessions')
@@ -97,13 +153,7 @@
     request.then(function (d) {
       if (no !== loadNo) return;
       box.textContent = '';
-      (d.times || []).forEach(function (t) {
-        var when = t.start.slice(0, 5) + ' to ' + t.end.slice(0, 5);
-        box.appendChild(slotButton(when, baht(t.price), function () {
-          choose({ date: state.date, start: t.start, minutes: t.minutes, price: t.price,
-            label: NAMES[state.service] + ', ' + dayLabel(state.date) + ', ' + when });
-        }));
-      });
+      if (d.times) showTimes(box, d.times);
       (d.sessions || []).filter(function (s) { return s.date === state.date; })
         .sort(function (a, b) { return a.start.localeCompare(b.start); }).forEach(function (s) {
         var left = s.full ? 'Full' : s.spotsLeft + ' places left';
