@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Gym &amp; Ice Bath | KROSS PARK Bangkok</title>
+<meta name="description" content="Book open gym or the ice bath at KROSS PARK Bangkok. Fully equipped gym ฿200, ice bath ฿500. Pick a time and pay online.">
+
+<link rel="canonical" href="https://krosspark.club/open-gym-ice-bath">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KROSS PARK">
+<meta property="og:title" content="Open Gym &amp; Ice Bath | KROSS PARK Bangkok">
+<meta property="og:description" content="Book open gym or the ice bath at KROSS PARK Bangkok. Fully equipped gym ฿200, ice bath ฿500. Pick a time and pay online.">
+<meta property="og:url" content="https://krosspark.club/open-gym-ice-bath">
+<meta property="og:image" content="https://krosspark.club/assets/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<script>if(location.hash.indexOf('#manage=')===0){window.kpManage=location.hash.slice(8);history.replaceState(null,'',location.pathname+location.search)}else if(/(^|[#&])(access_token|error_description)=/.test(location.hash)){window.kpAuth=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search)}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YN3RY665Y2"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-YN3RY665Y2');
+gtag('config', 'AW-18523916986');
+</script>
+
+<link rel="stylesheet" href="assets/styles.css?v=be7cc8c0">
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <nav class="nav">
+    <a class="logo" href="/"><img src="assets/img/logo-white.png" alt="KROSS PARK"></a>
+    <a class="nav-book-small" href="/book">Book</a>
+    <button class="nav-toggle" aria-label="Open menu" onclick="document.getElementById('navLinks').classList.toggle('open')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <ul class="nav-links" id="navLinks">
+          <li class='nav-home'><a href="/">Home</a></li>
+          <li><a href="/pickleball">Pickleball</a></li>
+          <li><a href="/classes">Fitness Classes</a></li>
+          <li><a href="/training">Personal Training</a></li>
+          <li><a href="/open-gym-ice-bath" aria-current="page">Open Gym &amp; Ice Bath</a></li>
+          <li><a href="/events">Events</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li class="nav-actions"><a class="nav-app" href="/#app">Get the App</a></li>
+          <li class="nav-book"><a class="nav-cta" href="/book">Book now</a></li>
+    </ul>
+  </nav>
+</header>
+
+
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Train &amp; recover</span>
+    <h1>Open gym<br>&amp; ice bath</h1>
+    <p class="lead">Train on your own, then take the plunge.</p>
+    <div class="hero-ctas"><a class="btn btn-solid" href="#booking">Book now</a></div>
+  </div>
+</section>
+
+<section class="section section-sage">
+  <div class="wrap">
+    <div class="cards reveal">
+      <div class="card">
+        <div class="split-media"><img src="assets/img/open-gym.jpg" alt="KROSS PARK indoor gym with squat rack, benches and dumbbells"></div>
+        <span class="tag">Indoor &amp; outdoor · ฿200</span>
+        <h3>Open gym</h3>
+        <p>Gym fully equipped with free weights, racks, calisthenics and HYROX equipment. Bring your own program.</p>
+      </div>
+      <div class="card">
+        <div class="split-media"><img src="assets/img/icebath.jpg" alt="Ice bath on the KROSS PARK rooftop with the Bangkok skyline behind"></div>
+        <span class="tag">Recovery · ฿500</span>
+        <h3>Ice bath</h3>
+        <p>Cold water recovery with a skyline view.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap" id="booking">
+    <p class="form-note" id="bookMsg" role="alert" hidden></p>
+    <div class="account-bar" id="accountBar" hidden>
+      <span id="accountWho"></span>
+      <button type="button" class="link-btn" id="barSignIn">Sign in</button>
+      <button type="button" class="link-btn" id="barRegister">Create account</button>
+      <button type="button" class="link-btn" id="barSignOut" hidden>Sign out</button>
+    </div>
+    <noscript><p class="form-note">Online booking needs JavaScript. Book on the KROSS App or message us on LINE.</p></noscript>
+    <div id="bookingTool">
+      <div id="step-pick">
+        <div class="chips" role="group" aria-label="What to book">
+          <button type="button" class="chip" data-service="opengym">Open gym</button>
+          <button type="button" class="chip" data-service="icebath">Ice bath</button>
+        </div>
+        <div class="chips" id="dates" role="group" aria-label="Day"></div>
+        <div class="slots" id="slots" aria-live="polite"></div>
+        <p class="book-note">Times are Bangkok time. Online booking opens 10 days ahead.</p>
+      </div>
+
+      <div class="book-panel" id="step-who" hidden>
+        <h3>How do you want to book?</h3>
+        <p class="book-summary" id="whoSummary"></p>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-green" id="whoSignIn">Sign in</button>
+          <button type="button" class="btn btn-outline dark-context" id="whoRegister">Create account</button>
+          <button type="button" class="btn btn-outline dark-context" id="whoGuest">Continue as guest</button>
+        </div>
+        <p class="book-note">An account keeps your bookings on any device and fills in your details.</p>
+        <div class="hero-ctas"><button type="button" class="link-btn" id="whoBack">Back</button></div>
+      </div>
+
+      <div class="book-panel" id="step-account" hidden>
+        <h3 id="accountTitle">Sign in</h3>
+        <form id="accountForm">
+          <div class="field" data-for="register"><label for="ac-name">Full name</label><input id="ac-name" autocomplete="name" required minlength="2" maxlength="80"></div>
+          <div class="field" data-for="signin register forgot"><label for="ac-email">Email</label><input id="ac-email" type="email" autocomplete="email" required maxlength="120"></div>
+          <div class="field" data-for="register"><label for="ac-phone">Phone, with country code</label><input id="ac-phone" type="tel" autocomplete="tel" required placeholder="+66 81 234 5678"></div>
+          <div class="field" data-for="signin register newpassword"><label for="ac-password">Password</label><input id="ac-password" type="password" required minlength="8" maxlength="72"></div>
+          <button class="btn btn-green" type="submit" id="accountBtn">Sign in</button>
+        </form>
+        <p class="book-note" id="accountNote" role="status" hidden></p>
+        <p class="book-note" data-for="register">We keep your name, email, phone and upcoming bookings for your account. See our <a href="/privacy">privacy policy</a>.</p>
+        <div class="hero-ctas">
+          <button type="button" class="link-btn" data-for="signin" data-go="forgot">Forgot password?</button>
+          <button type="button" class="link-btn" data-for="signin" data-go="register">Create account</button>
+          <button type="button" class="link-btn" data-for="register forgot" data-go="signin">I have an account</button>
+          <button type="button" class="link-btn" id="accountGuest">Continue as guest</button>
+          <button type="button" class="link-btn" id="accountBack">Back</button>
+        </div>
+      </div>
+
+      <div class="book-panel" id="step-details" hidden>
+        <h3>Your details</h3>
+        <p class="book-summary" id="summary"></p>
+        <form id="detailsForm">
+          <div class="field"><label for="bf-name">Full name</label><input id="bf-name" name="name" autocomplete="name" required minlength="2" maxlength="80"></div>
+          <div class="field"><label for="bf-email">Email</label><input id="bf-email" name="email" type="email" autocomplete="email" required maxlength="120"></div>
+          <div class="field"><label for="bf-phone">Phone, with country code</label><input id="bf-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+66 81 234 5678"></div>
+          <button class="btn btn-green" type="submit" id="submitBtn">Continue to payment</button>
+        </form>
+        <p class="book-note">Your details go to Book and Go, which runs our calendar and payments. See our <a href="/privacy">privacy policy</a>.</p>
+        <div class="hero-ctas"><button type="button" class="btn btn-outline dark-context" id="backBtn">Back</button></div>
+      </div>
+
+      <div class="book-panel" id="step-pay" hidden>
+        <h3>Your time is held</h3>
+        <p class="book-summary" id="paySummary"></p>
+        <p class="book-note">Payment opens in a new tab on Book and Go. Pay within 10 minutes or the time is released. Keep this page open and it updates when you have paid. Time left: <strong id="countdown"></strong></p>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-green" id="payBtn">Pay</button>
+          <button type="button" class="btn btn-outline dark-context" id="releaseBtn">Cancel</button>
+        </div>
+      </div>
+
+      <div class="book-panel" id="step-done" hidden aria-live="polite">
+        <h3 id="doneTitle"></h3>
+        <p class="book-summary" id="doneText"></p>
+        <p class="book-note" id="doneCancel" hidden></p>
+        <div class="field" id="doneLink" hidden><label for="bf-link">Your cancellation link. Save it.</label><input id="bf-link" readonly></div>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-outline dark-context" id="copyBtn" hidden>Copy link</button><button type="button" class="btn btn-green" id="againBtn">Book another time</button></div>
+      </div>
+    </div>
+    <div class="book-panel" id="step-manage" hidden aria-live="polite">
+      <h3 id="manageTitle">Your booking</h3>
+      <p class="book-summary" id="manageText"></p>
+      <p class="book-note" id="manageNote"></p>
+      <div class="hero-ctas">
+        <button type="button" class="btn btn-green" id="cancelBtn" hidden>Cancel booking</button>
+        <button type="button" class="btn btn-outline dark-context" id="manageBack">Back</button>
+      </div>
+    </div>
+    <div id="myBookings" hidden>
+      <h3>Your bookings</h3>
+      <div class="slots" id="myList"></div>
+    </div>
+    <p class="book-note">Cancel online up to 24 hours before (court, coaching, personal training) or 12 hours before (ice bath, open gym). For classes, <a href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener">message us on LINE</a> at least 24 hours before. Memberships and packs are booked in the KROSS App.</p>
+  </div>
+</section>
+<script src="assets/account.js?v=91fa92ee" defer></script>
+<script src="assets/book.js?v=53cd79ae" defer></script>
+
+
+
+<a class="line-float" href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener" aria-label="Chat with KROSS PARK on LINE"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 5.64 2 10.13c0 4.03 3.57 7.4 8.4 8.03.33.07.77.22.88.5.1.26.07.66.03.92l-.14.86c-.04.26-.2 1 .88.55 1.08-.46 5.82-3.43 7.94-5.87C21.53 13.53 22 11.9 22 10.13 22 5.64 17.52 2 12 2zM8.6 12.9H6.5a.5.5 0 0 1-.5-.5V8.6a.5.5 0 0 1 1 0v3.3h1.6a.5.5 0 0 1 0 1zm1.9-.5a.5.5 0 0 1-1 0V8.6a.5.5 0 0 1 1 0v3.8zm4.5 0a.5.5 0 0 1-.9.3l-1.9-2.6v2.3a.5.5 0 0 1-1 0V8.6a.5.5 0 0 1 .9-.3l1.9 2.6V8.6a.5.5 0 0 1 1 0v3.8zm3.3-2.4a.5.5 0 0 1 0 1h-1.6v.9h1.6a.5.5 0 0 1 0 1h-2.1a.5.5 0 0 1-.5-.5V8.6a.5.5 0 0 1 .5-.5h2.1a.5.5 0 0 1 0 1h-1.6v.9h1.6z"/></svg><span>Chat on LINE</span></a>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a class="logo" href="/"><img src="assets/img/logo-white.png" alt="KROSS PARK"></a>
+        <p style="margin-top:14px">Rooftop training club in Phrom Phong, Bangkok. Pickleball, strength, recovery and coaching, above the city.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="/pickleball">Pickleball</a></li>
+          <li><a href="/classes">Fitness Classes</a></li>
+          <li><a href="/training">Personal Training</a></li>
+          <li><a href="/open-gym-ice-bath">Open Gym &amp; Ice Bath</a></li>
+          <li><a href="/events">Events</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Visit</h4>
+        <ul>
+          <li>KROSS PARK Rooftop Fitness &amp; Pickleball</li>
+          <li>5/9 Soi Phrom Si 1</li>
+          <li>Khlong Tan Nuea, Watthana</li>
+          <li>Bangkok 10110</li>
+          <li>Daily 08:00 to 22:00</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Talk to us</h4>
+        <ul>
+          <li><a href="https://apps.apple.com/us/app/kross-padel/id6741785490" target="_blank" rel="noopener">KROSS App for iOS</a></li>
+          <li><a href="https://play.google.com/store/apps/details?id=com.krosspadel.bookandgo" target="_blank" rel="noopener">KROSS App for Android</a></li>
+          <li><a href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener">LINE @krosspark</a></li>
+          <li><a href="https://chat.whatsapp.com/Is66HkwpgYCAmzRa89bq48" target="_blank" rel="noopener">WhatsApp Community</a></li>
+          <li><a href="https://wa.me/66925726448" target="_blank" rel="noopener">WhatsApp +66 92 572 6448</a></li>
+          <li><a href="https://www.instagram.com/krossparkbangkok" target="_blank" rel="noopener">Instagram @krossparkbangkok</a></li>
+          <li><a href="mailto:krosspark2026@gmail.com">krosspark2026@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 KROSS PARK. Part of the KROSS family.</span>
+      <span>Rooftop training club, Bangkok · <a href="/privacy">Privacy</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const header = document.getElementById('siteHeader');
+addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 40), {passive:true});
+if (location.pathname.split('/').pop() !== 'index.html' && location.pathname.split('/').pop() !== '') header.classList.add('scrolled');
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), {threshold:.12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+document.addEventListener('click', function(e){
+  var a = e.target.closest('a'); if(!a || typeof gtag !== 'function') return;
+  var h = a.href || '', lead = true;
+  if(h.indexOf('apps.apple.com') > -1) gtag('event','app_download_click',{platform:'ios'});
+  else if(h.indexOf('play.google.com') > -1) gtag('event','app_download_click',{platform:'android'});
+  else if(h.indexOf('chat.whatsapp.com') > -1) { lead = false; gtag('event','community_join_click',{}); }
+  else if(h.indexOf('line.me') > -1) gtag('event','contact_click',{channel:'line'});
+  else if(h.indexOf('wa.me') > -1) gtag('event','contact_click',{channel:'whatsapp'});
+  else if(h.indexOf('mailto:') === 0) gtag('event','contact_click',{channel:'email'});
+  else lead = false;
+  if(lead) gtag('event','submit_lead_form',{send_to:'AW-18523916986'});
+});
+var enq = document.querySelector('form.enquiry');
+if(enq) enq.addEventListener('submit', function(e){
+  if(typeof gtag === 'function') { gtag('event','generate_lead',{form:'enquiry'}); gtag('event','submit_lead_form',{send_to:'AW-18523916986'}); }
+  if(!window.fetch) return;  // old browser: normal submit, lands on /thanks
+  e.preventDefault();
+  var btn = enq.querySelector('button[type=submit]'), err = document.getElementById('formError');
+  btn.disabled = true; btn.textContent = 'Sending...'; err.hidden = true;
+  fetch(enq.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+    method: 'POST', body: new FormData(enq), headers: {'Accept': 'application/json'}
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(!d || String(d.success) !== 'true') throw new Error(d && d.message);
+    enq.reset(); enq.hidden = true; document.getElementById('formOk').hidden = false;
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = 'Send message'; err.hidden = false;
+  });
+});
+
+</script>
+</body>
+</html>

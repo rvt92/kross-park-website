@@ -17,6 +17,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<script>if(location.hash.indexOf('#manage=')===0){window.kpManage=location.hash.slice(8);history.replaceState(null,'',location.pathname+location.search)}else if(/(^|[#&])(access_token|error_description)=/.test(location.hash)){window.kpAuth=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search)}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YN3RY665Y2"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -26,26 +27,27 @@ gtag('config', 'G-YN3RY665Y2');
 gtag('config', 'AW-18523916986');
 </script>
 
-<link rel="stylesheet" href="assets/styles.css?v=f2630291">
+<link rel="stylesheet" href="assets/styles.css?v=be7cc8c0">
 </head>
 <body>
 
 <header class="site-header" id="siteHeader">
   <nav class="nav">
     <a class="logo" href="/"><img src="assets/img/logo-white.png" alt="KROSS PARK"></a>
-    <a class="nav-line" href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 5.64 2 10.13c0 4.03 3.57 7.4 8.4 8.03.33.07.77.22.88.5.1.26.07.66.03.92l-.14.86c-.04.26-.2 1 .88.55 1.08-.46 5.82-3.43 7.94-5.87C21.53 13.53 22 11.9 22 10.13 22 5.64 17.52 2 12 2zM8.6 12.9H6.5a.5.5 0 0 1-.5-.5V8.6a.5.5 0 0 1 1 0v3.3h1.6a.5.5 0 0 1 0 1zm1.9-.5a.5.5 0 0 1-1 0V8.6a.5.5 0 0 1 1 0v3.8zm4.5 0a.5.5 0 0 1-.9.3l-1.9-2.6v2.3a.5.5 0 0 1-1 0V8.6a.5.5 0 0 1 .9-.3l1.9 2.6V8.6a.5.5 0 0 1 1 0v3.8zm3.3-2.4a.5.5 0 0 1 0 1h-1.6v.9h1.6a.5.5 0 0 1 0 1h-2.1a.5.5 0 0 1-.5-.5V8.6a.5.5 0 0 1 .5-.5h2.1a.5.5 0 0 1 0 1h-1.6v.9h1.6z"/></svg><span>LINE OA</span></a>
+    <a class="nav-book-small" href="/book">Book</a>
     <button class="nav-toggle" aria-label="Open menu" onclick="document.getElementById('navLinks').classList.toggle('open')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <ul class="nav-links" id="navLinks">
-          <li><a href="/">Home</a></li>
+          <li class='nav-home'><a href="/">Home</a></li>
           <li><a href="/pickleball">Pickleball</a></li>
-          <li><a href="/classes">Classes</a></li>
+          <li><a href="/classes">Fitness Classes</a></li>
           <li><a href="/training">Personal Training</a></li>
+          <li><a href="/open-gym-ice-bath">Open Gym &amp; Ice Bath</a></li>
           <li><a href="/events">Events</a></li>
           <li><a href="/contact">Contact</a></li>
-          <li class="nav-line-item"><a class="nav-cta nav-cta-line" href="https://line.me/R/ti/p/@531jlxud" target="_blank" rel="noopener">LINE OA</a></li>
-          <li><a class="nav-cta" href="/#app">Get the App</a></li>
+          <li class="nav-actions"><a class="nav-app" href="/#app">Get the App</a></li>
+          <li class="nav-book"><a class="nav-cta" href="/book">Book now</a></li>
     </ul>
   </nav>
 </header>
@@ -55,7 +57,7 @@ gtag('config', 'AW-18523916986');
   <div class="wrap">
     <span class="eyebrow">Privacy</span>
     <h1>Privacy<br>policy</h1>
-    <p class="lead">What we collect on krosspark.club, why, and how to reach us about it. Last updated 22 October 2026.</p>
+    <p class="lead">What we collect on krosspark.club, why, and how to reach us about it. Last updated 29 December 2026.</p>
   </div>
 </section>
 
@@ -67,11 +69,17 @@ gtag('config', 'AW-18523916986');
     <h3>Enquiry form</h3>
     <p style="margin:10px 0 28px">When you send the form on our contact page we receive your name, email, phone number if you give it, what you are interested in and your message. The form is delivered by FormSubmit (formsubmit.co), which passes it to our inbox. We use it only to answer you. We do not sell or share it.</p>
 
+    <h3>Online booking</h3>
+    <p style="margin:10px 0 28px">When you book on this site we pass your name, email, phone number and the time you chose to Book and Go, which runs our calendar, creates a customer record from your email and takes the payment on its own page. We use these details to run your booking. The booking, with your name, email and phone number, is also emailed to our team through Resend (resend.com). We do not receive or store your card details on this site. Your browser keeps a private link to your booking on your device so you can cancel it.</p>
+
+    <h3>Website account</h3>
+    <p style="margin:10px 0 28px">An account is optional: you can always book as a guest. If the booking page offers accounts and you create one, your name, email, phone number, password and upcoming bookings are stored by Supabase (supabase.com), which runs the sign-in for us. Your password goes straight to Supabase and is stored only in protected, scrambled form. Your browser keeps you signed in until you sign out. To delete your account, message us.</p>
+
     <h3>Analytics and advertising</h3>
     <p style="margin:10px 0 28px">We use Google Analytics 4 to understand how the site is used, and Google Ads to measure whether our ads lead to a visit, a message or an app download. Both set cookies and record your approximate location, device and pages viewed. Google's own privacy policy applies to that data. You can block these cookies in your browser or with the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out add-on</a>.</p>
 
     <h3>Third parties on the page</h3>
-    <p style="margin:10px 0 28px">The map on the contact page is embedded from Google Maps. Links to the KROSS App, LINE, WhatsApp and Instagram take you to those services, each with its own privacy policy. Bookings and payments happen in the KROSS App, not on this site.</p>
+    <p style="margin:10px 0 28px">The map on the contact page is embedded from Google Maps. Links to the KROSS App, LINE, WhatsApp and Instagram take you to those services, each with its own privacy policy. You can also book in the KROSS App.</p>
 
     <h3>Your rights</h3>
     <p style="margin:10px 0 28px">Under Thailand's Personal Data Protection Act you can ask what we hold about you, ask us to correct it, or ask us to delete it. Email <a href="mailto:krosspark2026@gmail.com">krosspark2026@gmail.com</a> and we handle it.</p>
@@ -92,8 +100,9 @@ gtag('config', 'AW-18523916986');
         <h4>Explore</h4>
         <ul>
           <li><a href="/pickleball">Pickleball</a></li>
-          <li><a href="/classes">Classes</a></li>
+          <li><a href="/classes">Fitness Classes</a></li>
           <li><a href="/training">Personal Training</a></li>
+          <li><a href="/open-gym-ice-bath">Open Gym &amp; Ice Bath</a></li>
           <li><a href="/events">Events</a></li>
         </ul>
       </div>

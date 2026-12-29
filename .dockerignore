@@ -5,3 +5,4 @@ site/build.py
 site/README.md
 site/__pycache__
 *.md
+server/test.js
