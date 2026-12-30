@@ -1332,3 +1332,15 @@ for slug, cfg in LANDINGS.items():
     html = clean_links(landing(slug, cfg))
     (HERE / "go" / f"{slug}.html").write_text(html, encoding="utf-8", newline="\n")
     print(f"wrote go/{slug}.html ({len(html)} bytes)")
+
+# sitemap.xml and robots.txt for search engines. Every indexable page is listed automatically.
+SITE = "https://krosspark.club/"
+urls = "".join(f"  <url><loc>{SITE}{'' if p == 'index.html' else p[:-5]}</loc></url>\n"
+               for p in PAGES if p not in NOINDEX)
+(HERE / "sitemap.xml").write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n',
+    encoding="utf-8", newline="\n")
+(HERE / "robots.txt").write_text(
+    f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8", newline="\n")
+print("wrote sitemap.xml, robots.txt")
