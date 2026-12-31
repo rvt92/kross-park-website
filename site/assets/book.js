@@ -120,7 +120,10 @@
       });
       box.appendChild(row);
     } else {
-      box.appendChild(el('p', 'times-label', duration(lengths[0]) + ' \u00b7 ' + priceOf(lengths[0])));
+      var heading = (state.service === 'opengym' || state.service === 'icebath')
+        ? 'Tell us when you want to come'
+        : duration(lengths[0]);
+      box.appendChild(el('p', 'times-label', heading + ' \u00b7 ' + priceOf(lengths[0])));
     }
     var list = times.filter(function (t) { return t.minutes === state.minutes; });
     var mixed = priceOf(state.minutes).indexOf('from ') === 0;
